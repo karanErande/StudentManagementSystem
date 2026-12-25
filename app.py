@@ -4,23 +4,31 @@ import mysql.connector
 from dotenv import load_dotenv
 import os
 
+# Load environment variables
 load_dotenv()
 
+# Create Flask application
 app = Flask(__name__)
 
+
+# MySQL connection function
 def get_db_connection():
-    return mysql.connector.connect(
+    connection = mysql.connector.connect(
         host=os.getenv("DB_HOST"),
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
         database=os.getenv("DB_NAME")
     )
+    return connection
 
+
+# Home page
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
+# Add student feature
 @app.route("/add_student", methods=["POST"])
 def add_student():
 
@@ -44,9 +52,27 @@ def add_student():
     cursor.close()
     connection.close()
 
-    return "Student added successfully!"
+    return "Student added successfully! Go back to home page to add another student."
 
 
+# View all students feature
+@app.route("/students")
+def view_students():
+
+    connection = get_db_connection()
+
+    cursor = connection.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM students")
+
+    students = cursor.fetchall()
+
+    cursor.close()
+    connection.close()
+
+    return render_template("students.html", students=students)
+
+
+# Run application
 if __name__ == "__main__":
     app.run(debug=True)
-
