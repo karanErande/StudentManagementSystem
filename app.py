@@ -23,6 +23,7 @@ def home():
     return render_template("index.html")
 
 
+# Add Student
 @app.route("/add_student", methods=["POST"])
 def add_student():
     name = request.form["name"]
@@ -47,6 +48,7 @@ def add_student():
     return redirect(url_for("view_students"))
 
 
+# View All Students
 @app.route("/students")
 def view_students():
     connection = get_db_connection()
@@ -58,9 +60,42 @@ def view_students():
     cursor.close()
     connection.close()
 
-    return render_template("students.html", students=students)
+    return render_template(
+        "students.html",
+        students=students,
+        keyword=""
+    )
 
 
+# Search Student by Name or Email
+@app.route("/search")
+def search_student():
+    keyword = request.args.get("keyword", "").strip()
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    query = """
+    SELECT * FROM students
+    WHERE name LIKE %s OR email LIKE %s
+    """
+
+    search_value = "%" + keyword + "%"
+
+    cursor.execute(query, (search_value, search_value))
+    students = cursor.fetchall()
+
+    cursor.close()
+    connection.close()
+
+    return render_template(
+        "students.html",
+        students=students,
+        keyword=keyword
+    )
+
+
+# Edit Student
 @app.route("/edit_student/<int:student_id>", methods=["GET", "POST"])
 def edit_student(student_id):
     connection = get_db_connection()
@@ -105,6 +140,7 @@ def edit_student(student_id):
     return render_template("edit_student.html", student=student)
 
 
+# Delete Student
 @app.route("/delete_student/<int:student_id>", methods=["POST"])
 def delete_student(student_id):
     connection = get_db_connection()

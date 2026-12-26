@@ -8,6 +8,26 @@
 
     <h1>All Students</h1>
 
+    <!-- Search Student -->
+    <h2>Search Student</h2>
+
+    <form action="/search" method="GET">
+
+        <input
+            type="text"
+            name="keyword"
+            placeholder="Enter student name or email"
+            value="{{ keyword if keyword else '' }}"
+        >
+
+        <button type="submit">Search</button>
+
+        <a href="{{ url_for('view_students') }}">Show All Students</a>
+
+    </form>
+
+    <br>
+
     <table border="1" cellpadding="10">
 
         <tr>
@@ -44,11 +64,18 @@
             </td>
         </tr>
 
+        {% else %}
+
+        <tr>
+            <td colspan="6">No students found.</td>
+        </tr>
+
         {% endfor %}
 
     </table>
 
     <br>
+
     <a href="/">Back to Home</a>
 
 </body>
