@@ -3,6 +3,7 @@ from flask import Flask, render_template, request, redirect, url_for
 import mysql.connector
 from dotenv import load_dotenv
 import os
+import re
 
 load_dotenv()
 
@@ -23,23 +24,81 @@ def home():
     return render_template("index.html")
 
 
-# Add Student
+# Add Student with Backend Validation
 @app.route("/add_student", methods=["POST"])
 def add_student():
-    name = request.form["name"]
-    email = request.form["email"]
-    age = request.form["age"]
-    course = request.form["course"]
 
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    age = request.form.get("age", "").strip()
+    course = request.form.get("course", "").strip()
+
+    # 1. Name validation
+    if len(name) < 2:
+        return render_template(
+            "index.html",
+            error="Name must contain at least 2 characters."
+        )
+
+    # 2. Email validation
+    email_pattern = r"^[\w.+-]+@[\w-]+\.[\w.-]+$"
+
+    if not re.fullmatch(email_pattern, email):
+        return render_template(
+            "index.html",
+            error="Please enter a valid email address."
+        )
+
+    # 3. Age validation
+    if age:
+        if not age.isdigit():
+            return render_template(
+                "index.html",
+                error="Age must be a valid number."
+            )
+
+        age = int(age)
+
+        if age < 1 or age > 100:
+            return render_template(
+                "index.html",
+                error="Age must be between 1 and 100."
+            )
+    else:
+        age = None
+
+    # 4. Database validation
     connection = get_db_connection()
     cursor = connection.cursor()
 
+    # Check duplicate email
+    cursor.execute(
+        "SELECT * FROM students WHERE email = %s",
+        (email,)
+    )
+
+    existing_student = cursor.fetchone()
+
+    if existing_student:
+        cursor.close()
+        connection.close()
+
+        return render_template(
+            "index.html",
+            error="This email is already registered."
+        )
+
+    # 5. Insert student
     query = """
     INSERT INTO students (name, email, age, course)
     VALUES (%s, %s, %s, %s)
     """
 
-    cursor.execute(query, (name, email, age or None, course or None))
+    cursor.execute(
+        query,
+        (name, email, age, course or None)
+    )
+
     connection.commit()
 
     cursor.close()
@@ -51,6 +110,7 @@ def add_student():
 # View All Students
 @app.route("/students")
 def view_students():
+
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
@@ -67,9 +127,10 @@ def view_students():
     )
 
 
-# Search Student by Name or Email
+# Search Student
 @app.route("/search")
 def search_student():
+
     keyword = request.args.get("keyword", "").strip()
 
     connection = get_db_connection()
@@ -98,10 +159,12 @@ def search_student():
 # Edit Student
 @app.route("/edit_student/<int:student_id>", methods=["GET", "POST"])
 def edit_student(student_id):
+
     connection = get_db_connection()
     cursor = connection.cursor(dictionary=True)
 
     if request.method == "POST":
+
         name = request.form["name"]
         email = request.form["email"]
         age = request.form["age"]
@@ -119,6 +182,7 @@ def edit_student(student_id):
         )
 
         connection.commit()
+
         cursor.close()
         connection.close()
 
@@ -143,6 +207,7 @@ def edit_student(student_id):
 # Delete Student
 @app.route("/delete_student/<int:student_id>", methods=["POST"])
 def delete_student(student_id):
+
     connection = get_db_connection()
     cursor = connection.cursor()
 

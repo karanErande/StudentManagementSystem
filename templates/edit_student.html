@@ -3,54 +3,59 @@
 <html>
 <head>
     <title>Edit Student</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-    <h1>Update Student Details</h1>
+    <h1>Student Management System</h1>
 
-    <form method="POST">
+    <h2 style="text-align:center;">Edit Student Details</h2>
+
+    <form action="{{ url_for('edit_student', student_id=student.student_id) }}" method="POST">
 
         <label>Name:</label>
+
         <input
             type="text"
             name="name"
             value="{{ student.name }}"
             required
+            minlength="2"
         >
-        <br><br>
 
         <label>Email:</label>
+
         <input
             type="email"
             name="email"
             value="{{ student.email }}"
             required
         >
-        <br><br>
 
         <label>Age:</label>
+
         <input
             type="number"
             name="age"
-            value="{{ student.age if student.age is not none else '' }}"
+            value="{{ student.age if student.age else '' }}"
+            min="1"
+            max="100"
         >
-        <br><br>
 
         <label>Course:</label>
+
         <input
             type="text"
             name="course"
-            value="{{ student.course if student.course is not none else '' }}"
+            value="{{ student.course if student.course else '' }}"
         >
-        <br><br>
 
         <button type="submit">Update Student</button>
 
+        <a href="{{ url_for('view_students') }}">Cancel</a>
+
     </form>
-
-    <br>
-
-    <a href="/students">Back to Students</a>
 
 </body>
 </html>

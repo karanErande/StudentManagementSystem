@@ -3,38 +3,95 @@
 <html>
 <head>
     <title>Student Management System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
     <h1>Student Management System</h1>
 
-    <h2>Add New Student</h2>
+    <h2 style="text-align:center;">Add New Student</h2>
 
-    <form action="/add_student" method="POST">
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form action="/add_student" method="POST" id="studentForm">
 
         <label>Name:</label>
-        <input type="text" name="name" required>
-        <br><br>
+        <input
+            type="text"
+            name="name"
+            id="name"
+            placeholder="Enter student name"
+            required
+            minlength="2"
+        >
 
         <label>Email:</label>
-        <input type="email" name="email" required>
-        <br><br>
+        <input
+            type="email"
+            name="email"
+            id="email"
+            placeholder="Enter email"
+            required
+        >
 
         <label>Age:</label>
-        <input type="number" name="age">
-        <br><br>
+        <input
+            type="number"
+            name="age"
+            id="age"
+            placeholder="Enter age"
+            min="1"
+            max="100"
+        >
 
         <label>Course:</label>
-        <input type="text" name="course">
-        <br><br>
+        <input
+            type="text"
+            name="course"
+            id="course"
+            placeholder="Enter course"
+        >
 
         <button type="submit">Add Student</button>
 
     </form>
 
-    <br>
+    <p style="text-align:center;">
+        <a href="/students">View All Students</a>
+    </p>
 
-    <a href="/students">View All Students</a>
+    <script>
+        const studentForm = document.getElementById("studentForm");
+
+        studentForm.addEventListener("submit", function(event) {
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const age = document.getElementById("age").value;
+
+            if (name.length < 2) {
+                alert("Name must contain at least 2 characters.");
+                event.preventDefault();
+                return;
+            }
+
+            if (!email.includes("@") || !email.includes(".")) {
+                alert("Please enter a valid email address.");
+                event.preventDefault();
+                return;
+            }
+
+            if (age !== "" && (Number(age) < 1 || Number(age) > 100)) {
+                alert("Age must be between 1 and 100.");
+                event.preventDefault();
+                return;
+            }
+
+        });
+    </script>
 
 </body>
 </html>
