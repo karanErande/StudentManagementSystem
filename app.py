@@ -10,9 +10,11 @@ load_dotenv()
 app = Flask(__name__)
 
 
+# Railway MySQL Connection
 def get_db_connection():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", 3306)),
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
         database=os.getenv("DB_NAME")
@@ -33,14 +35,12 @@ def add_student():
     age = request.form.get("age", "").strip()
     course = request.form.get("course", "").strip()
 
-    # 1. Name validation
     if len(name) < 2:
         return render_template(
             "index.html",
             error="Name must contain at least 2 characters."
         )
 
-    # 2. Email validation
     email_pattern = r"^[\w.+-]+@[\w-]+\.[\w.-]+$"
 
     if not re.fullmatch(email_pattern, email):
@@ -49,7 +49,6 @@ def add_student():
             error="Please enter a valid email address."
         )
 
-    # 3. Age validation
     if age:
         if not age.isdigit():
             return render_template(
@@ -67,11 +66,9 @@ def add_student():
     else:
         age = None
 
-    # 4. Database validation
     connection = get_db_connection()
     cursor = connection.cursor()
 
-    # Check duplicate email
     cursor.execute(
         "SELECT * FROM students WHERE email = %s",
         (email,)
@@ -88,7 +85,6 @@ def add_student():
             error="This email is already registered."
         )
 
-    # 5. Insert student
     query = """
     INSERT INTO students (name, email, age, course)
     VALUES (%s, %s, %s, %s)
